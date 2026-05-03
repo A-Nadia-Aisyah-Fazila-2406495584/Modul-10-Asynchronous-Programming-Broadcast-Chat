@@ -30,3 +30,16 @@ Di sisi server juga terlihat log siapa yang kirim pesan tersebut, contohnya "Fro
 Karena WebSocket adalah protokol yang berbasis koneksi, ada dua sisi yang harus diubah portnya yaitu server dan client. Jika cuma salah satu yang diubah, client dan server bakal gagal connect karena tidak ada di port yang sama.
 
 Kedua file menggunakan protokol WebSocket yang sama, yaitu `ws://`. Di `server.rs` protokolnya didefinisikan secara implicit lewat `ServerBuilder::new().accept(socket)` yang menghandle WebSocket handshake. Di `client.rs` protokolnya didefinisikan secara explicit di URI `ws://127.0.0.1:8080` dan dihandle oleh `ClientBuilder::from_uri()`.
+
+## Experiment 2.3: Small Changes. Add some information to client
+
+### Screenshots:
+![Client with IP server image](/assets/images/withIp_server.png)
+![Client with IP client 1 image](/assets/images/withIp_client1.png)
+![Client with IP client 2 image](/assets/images/withIp_client2.png)
+
+### Changes made:
+Di `src/bin/server.rs`, baris broadcast diubah dari: `bcast_tx.send(text.into())?;` menjadi: `bcast_tx.send(format!("{addr}: {text}"))?;`
+
+### Explanation:
+Perubahan ini dilakukan supaya setiap client bisa tau pesan itu datang dari siapa. Sebelumnya, pesan yang diterima client hanya berisi pesannya saja tanpa info pengirim, jadi jika ada banyak client yang chat secara barengan, susah bedainnya. Dengan menambahkan `addr` (IP dan port pengirim) di depan pesan, sekarang tiap pesan jadi terlihat asalnya dari mana.

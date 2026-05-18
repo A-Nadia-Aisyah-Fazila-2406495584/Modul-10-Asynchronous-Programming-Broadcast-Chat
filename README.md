@@ -43,3 +43,23 @@ Di `src/bin/server.rs`, baris broadcast diubah dari: `bcast_tx.send(text.into())
 
 ### Explanation:
 Perubahan ini dilakukan supaya setiap client bisa tau pesan itu datang dari siapa. Sebelumnya, pesan yang diterima client hanya berisi pesannya saja tanpa info pengirim, jadi jika ada banyak client yang chat secara barengan, susah bedainnya. Dengan menambahkan `addr` (IP dan port pengirim) di depan pesan, sekarang tiap pesan jadi terlihat asalnya dari mana.
+
+## Bonus: Rust Websocket server for YewChat!
+
+### Screenshots:
+- Chat
+    - ![Bonus - Chat](/assets/images/Bonus_Chat.png)
+- Terminal
+    - ![Bonus - Terminal](/assets/images/Bonus_Terminal.png)
+
+### How i do it:
+- Yang saya lakuin pertama adalah bikin struct yang sama persis kayak yang dipake YewChat di sisi clientnya, yaitu `WebSocketMessage` dan `MsgTypes`. Ini penting supaya pas JSONnya diparse strukturnya match.
+- Kemudian saya tambahkan shared state berupa `HashMap<SocketAddr, String>` yang dibungkus dengan `Arc<Mutex<>>` untuk nyimpen siapa aja yang lagi connect beserta usernamenya. 
+
+### Why it is a successful change:
+- Berhasil karena sebenernya YewChat mengirim semua pesannya sebagai satu string teks yang isinya JSON. Jadi websocketnya sendiri tetap plain text WebSocket biasa, yang berubah only isi pesannya. Server Rust tinggal parse JSON itu pake `serde_json`, proses sesuai tipenya, kemudian kirim balik dengan format yang sama.
+
+### Which one do i prefer, the javascript version or the Rust version:
+- Untuk bikin server websocket yang "just works" dengan cepat, JavaScript (Node.js) itu lebih enak. Karena kodenya lebih pendek dan tidak perlu pikirkan lifetime atau `Arc<Mutex<>>`.
+- Tapi untuk skala besar atau performa, Rust menang jauh. Tidak ada garbage collector, memory usagenya predictable, dan errornya terdeteksi waktu compile. 
+- Untuk proyek kecil atau prototyping saya pilih JavaScript karena cepat. tetapi, untuk sistem yang harus reliable untuk jangka panjang, saya lebih pilih Rust.
